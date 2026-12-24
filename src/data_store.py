@@ -14,6 +14,8 @@ Reliability & performance guarantees:
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -258,7 +260,18 @@ class MarketStore:
         self.valid_codes = cfg["valid_codes"]
         self.schema_cols = US_SCHEMA_COLS if mode == "us" else INDIA_SCHEMA_COLS
         self.raw_prices_path: Path = cfg["raw_prices"] if mode == "us" else cfg["raw_tariffs"]
-        self.prices_path = Path(prices_path) if prices_path else cfg["processed_prices"]
+        self._bundled_prices_path = Path(prices_path) if prices_path else cfg["processed_prices"]
+        self._on_readonly_serverless = bool(os.environ.get("VERCEL")) and prices_path is None
+        self._writable_prices_path = (
+            Path(tempfile.gettempdir()) / "third_umpire" / f"{mode}_prices.parquet"
+            if self._on_readonly_serverless
+            else self._bundled_prices_path
+        )
+        self.prices_path = (
+            self._writable_prices_path
+            if self._on_readonly_serverless and self._writable_prices_path.exists()
+            else self._bundled_prices_path
+        )
         self.hospitals_path = Path(hospitals_path) if hospitals_path else cfg["hospitals"]
         self.audit_path = Path(audit_path) if audit_path else cfg["audit"]
         self._prices_sql = self.prices_path.as_posix().replace("'", "''")
@@ -577,14 +590,22 @@ class MarketStore:
                 merged = pd.concat([refs, clean_new], ignore_index=True)
             else:
                 merged = clean_new
-            self.prices_path.parent.mkdir(parents=True, exist_ok=True)
-            merged.to_parquet(self.prices_path, index=False)
+            self._writable_prices_path.parent.mkdir(parents=True, exist_ok=True)
+            merged.to_parquet(self._writable_prices_path, index=False)
+            self.prices_path = self._writable_prices_path
+            self._prices_sql = self.prices_path.as_posix().replace("'", "''")
         return report
 
     def reset_uploaded_prices(self) -> None:
         from scripts.prepare_data import prepare_india, prepare_us
 
         with self._lock:
+            if self._on_readonly_serverless:
+                if self._writable_prices_path.exists():
+                    self._writable_prices_path.unlink()
+                self.prices_path = self._bundled_prices_path
+                self._prices_sql = self.prices_path.as_posix().replace("'", "''")
+                return
             if self.mode == "india":
                 prepare_india()
             else:

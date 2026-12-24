@@ -19,6 +19,7 @@ from typing import Annotated, Any, Literal
 import pandas as pd
 import plotly
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -46,6 +47,7 @@ ROOT_DIR = Path(__file__).resolve().parent
 WEB_DIR = ROOT_DIR / "web"
 
 app = FastAPI(title="Third Umpire — Review Aid (US & India)", version="3.0.0")
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 ModeType = Literal["us", "india"]
@@ -505,6 +507,9 @@ def index() -> FileResponse:
 
 @app.get("/vendor/plotly.min.js")
 def serve_plotly_js() -> FileResponse:
+    public_js = ROOT_DIR / "public" / "vendor" / "plotly.min.js"
+    if public_js.exists():
+        return FileResponse(public_js, media_type="application/javascript")
     js_path = Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
     if not js_path.exists():
         raise HTTPException(status_code=404, detail="Local plotly.min.js not found")
