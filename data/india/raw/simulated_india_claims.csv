@@ -1,0 +1,19 @@
+claim_id,mode,procedure_code,scheme,hospital,accreditation,price,currency,policy_start_date,scan_date,waiting_period_days,deductible_remaining,copay_percent,rider_opd_cover,rider_prior_auth_waiver,rider_no_waiting_period,rider_copay_waiver,checklist_clinical_indication,checklist_prescription_or_order,checklist_prior_xray,checklist_red_flag_exception,hospitalization_linked,within_pre_post_window,inpatient_package_approved,data_origin
+SIM-IN-0001,india,RI106,CGHS,PSG Hospitals,NABH,2950.0,INR,2026-01-15,2026-11-15,30,0.0,10.0,False,False,False,False,True,True,True,False,False,False,False,simulated_claim
+SIM-IN-0002,india,RI106,CMCHIS (Tamil Nadu),PSG Hospitals,NABH,2950.0,INR,2026-01-15,2026-11-15,30,0.0,10.0,False,False,False,False,True,True,True,False,False,False,False,simulated_claim
+SIM-IN-0003,india,RI106,Retail Health (IRDAI),PSG Hospitals,NABH,2950.0,INR,2026-01-15,2026-11-15,30,0.0,10.0,,False,False,False,True,True,True,False,False,False,False,simulated_claim
+SIM-IN-0004,india,RI106,CGHS,Ganga Hospital,NABH,2745.0,INR,2026-01-01,2026-11-20,30,1000.0,20.0,False,False,True,True,True,True,,False,False,True,True,simulated_claim
+SIM-IN-0005,india,RI106,CMCHIS (Tamil Nadu),KG Hospital,NABH,8200.0,INR,2026-11-05,2026-11-20,0,0.0,20.0,True,False,False,False,True,True,True,True,False,True,False,simulated_claim
+SIM-IN-0006,india,RI106,CMCHIS (Tamil Nadu),PSG Hospitals,NABH,3326.0,INR,2026-11-05,2026-11-20,0,1000.0,0.0,False,False,False,False,True,True,True,False,True,True,True,simulated_claim
+SIM-IN-0007,india,RI108,Retail Health (IRDAI),Shanthi Social Services Medical Centre,Non-NABH,7052.0,INR,2026-11-05,2026-11-20,0,0.0,20.0,False,False,False,False,True,True,True,True,True,True,False,simulated_claim
+SIM-IN-0008,india,RI106,Retail Health (IRDAI),KG Hospital,NABH,6648.0,INR,2026-11-05,2026-11-20,30,0.0,20.0,,False,False,False,False,True,True,False,False,False,True,simulated_claim
+SIM-IN-0009,india,RI106,CMCHIS (Tamil Nadu),PSG Hospitals,NABH,6618.0,INR,2026-01-01,2026-11-20,90,1000.0,,True,False,False,False,True,True,True,False,True,True,False,simulated_claim
+SIM-IN-0010,india,RI106,CMCHIS (Tamil Nadu),Ganga Hospital,NABH,2788.0,INR,2026-01-01,2026-11-20,30,1000.0,0.0,False,False,True,False,True,False,True,True,True,True,False,simulated_claim
+SIM-IN-0011,india,RI106,CGHS,KG Hospital,NABH,6252.0,INR,2026-11-05,2026-11-20,90,0.0,,False,False,True,False,True,True,True,False,False,False,True,simulated_claim
+SIM-IN-0012,india,RI106,CMCHIS (Tamil Nadu),Shanthi Social Services Medical Centre,Non-NABH,8726.0,INR,2026-11-05,2026-11-20,0,500.0,10.0,True,False,True,False,True,True,True,False,True,False,False,simulated_claim
+SIM-IN-0013,india,RI106,Retail Health (IRDAI),KMCH (Kovai Medical Center and Hospital),NABH,4826.0,INR,2026-01-01,2026-11-20,90,500.0,0.0,False,False,True,False,True,False,True,False,True,False,True,simulated_claim
+SIM-IN-0014,india,RI106,Retail Health (IRDAI),Ganga Hospital,NABH,8299.0,INR,2026-11-05,2026-11-20,90,1000.0,10.0,False,False,True,False,True,True,True,False,True,False,True,simulated_claim
+SIM-IN-0015,india,RI106,CGHS,KG Hospital,NABH,6867.0,INR,2026-01-01,2026-11-20,30,0.0,0.0,True,False,False,False,True,True,True,False,True,True,True,simulated_claim
+SIM-IN-0016,india,RI106,CMCHIS (Tamil Nadu),KMCH (Kovai Medical Center and Hospital),NABH,6385.0,INR,2026-01-01,2026-11-20,30,500.0,20.0,False,False,False,False,True,True,True,False,False,False,False,simulated_claim
+SIM-IN-0017,india,RI106,CGHS,KMCH (Kovai Medical Center and Hospital),NABH,8231.0,INR,2026-11-05,2026-11-20,30,500.0,0.0,False,False,False,False,True,True,True,True,False,True,False,simulated_claim
+SIM-IN-0018,india,RI108,CMCHIS (Tamil Nadu),KMCH (Kovai Medical Center and Hospital),NABH,6087.0,INR,2026-11-05,2026-11-20,0,1000.0,20.0,False,False,False,True,True,False,True,False,True,True,False,simulated_claim

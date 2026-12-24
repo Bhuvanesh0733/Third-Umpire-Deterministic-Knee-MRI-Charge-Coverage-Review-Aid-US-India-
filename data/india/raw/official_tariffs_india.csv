@@ -1,0 +1,10 @@
+hospital,procedure_code,accreditation,scheme,amount,currency,source,date_collected,status,rate_kind
+CGHS Statutory Reference (RI106 NABH),RI106,NABH,CGHS,3000,INR,"MoHFW CGHS O.M. F.No. Z.15025/8/2023/DIR/CGHS (19 Jun 2023; carried forward 3 Oct 2025, effective 13 Oct 2025)",2026-12-24,official,cghs_reference
+CGHS Statutory Reference (RI106 Non-NABH),RI106,Non-NABH,CGHS,2550,INR,"MoHFW CGHS O.M. F.No. Z.15025/8/2023/DIR/CGHS (19 Jun 2023; Non-NABH 15% lower)",2026-12-24,official,cghs_reference
+CGHS Statutory Reference (RI108 NABH),RI108,NABH,CGHS,4000,INR,"MoHFW CGHS revised radiological rate list (RI108 both knees, carried forward 3 Oct 2025)",2026-12-24,official,cghs_reference
+CGHS Statutory Reference (RI108 Non-NABH),RI108,Non-NABH,CGHS,3400,INR,"MoHFW CGHS revised radiological rate list (RI108 Non-NABH 15% lower)",2026-12-24,official,cghs_reference
+PSG Hospitals,RI106,NABH,CGHS,3000,INR,"MoHFW CGHS O.M. (19 Jun 2023 / 3 Oct 2025); CGHS empanelment list Coimbatore (pacllatestnews.com)",2026-12-24,official,hospital_price
+KG Hospital,RI106,NABH,CGHS,3000,INR,"MoHFW CGHS O.M. (19 Jun 2023 / 3 Oct 2025); CGHS empanelment list Coimbatore (pacllatestnews.com)",2026-12-24,official,hospital_price
+Shanthi Social Services Medical Centre,RI106,Non-NABH,All,3000,INR,"Medifee public listing (~Rs.3,000 single-part MRI; confirm at 0422-2205500)",2026-12-24,public_listing,hospital_price
+CGHS Legacy Reference (1678 NABH),RI106,NABH,CGHS,2500,INR,"Prior CGHS code 1678 pre-revision reference (2014 master; excluded from active judgment)",2026-12-24,unverified,legacy_reference
+CGHS Legacy Reference (1678 Non-NABH),RI106,Non-NABH,CGHS,2125,INR,"Prior CGHS code 1678 pre-revision reference (2014 master; excluded from active judgment)",2026-12-24,unverified,legacy_reference

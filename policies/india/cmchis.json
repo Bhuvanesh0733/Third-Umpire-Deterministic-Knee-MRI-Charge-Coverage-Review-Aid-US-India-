@@ -1,0 +1,71 @@
+{
+  "mode": "india",
+  "scheme": "CMCHIS (Tamil Nadu)",
+  "display_label": "CMCHIS (Tamil Nadu) / AB-PMJAY Framework",
+  "policy_name": "CMCHIS (Tamil Nadu) & NHA HBP High-End Diagnostic Rules",
+  "effective_date": "Public scheme summary · checked 2026-12-24",
+  "reference_url": "https://www.cmchistn.com/",
+  "policy_profile": "Standalone OPD MRI is generally excluded; must be linked to an approved inpatient hospitalization package or emergency admission.",
+  "procedure_codes": ["RI106", "RI108"],
+  "notes": "Distilled from public AB-PMJAY / CMCHIS guidance (checked 2026-12-24). Exact package codes must be checked on cmchistn.com. Review aid only — cannot approve claims.",
+  "rules": [
+    {
+      "id": "CM-01",
+      "scheme": "CMCHIS (Tamil Nadu)",
+      "field": "procedure_code",
+      "operator": "in",
+      "value": ["RI106", "RI108"],
+      "reason": "Covers knee MRI without contrast (RI106 single joint or RI108 both joints).",
+      "source": "NHA HBP / CMCHIS Radiology Scope (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "CM-02",
+      "scheme": "CMCHIS (Tamil Nadu)",
+      "field": "checklist_clinical_indication",
+      "operator": "==",
+      "value": true,
+      "reason": "Reviewer confirmed active symptom or diagnosis (not routine screening).",
+      "source": "NHA PM-JAY Clinical Relevance Guidance (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "CM-03",
+      "scheme": "CMCHIS (Tamil Nadu)",
+      "field": "checklist_prescription_or_order",
+      "operator": "==",
+      "value": true,
+      "reason": "Written treating-physician prescription advising MRI.",
+      "source": "CMCHIS Pre-Authorization Checklist (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "CM-04",
+      "scheme": "CMCHIS (Tamil Nadu)",
+      "field": "hospitalization_linked",
+      "operator": "==",
+      "value": true,
+      "reason": "Standalone OPD MRI is excluded — requires approved inpatient package linkage or emergency admission.",
+      "source": "NHA PM-JAY / CMCHIS Standalone OPD Exclusion (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Emergency or approved inpatient package satisfies linkage",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed emergency inpatient admission"
+          },
+          {
+            "field": "inpatient_package_approved",
+            "operator": "==",
+            "value": true,
+            "reason": "Pre-authorized inpatient package approved"
+          }
+        ]
+      }
+    }
+  ]
+}

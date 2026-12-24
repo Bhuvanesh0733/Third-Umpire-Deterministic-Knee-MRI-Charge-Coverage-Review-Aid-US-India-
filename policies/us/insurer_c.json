@@ -1,0 +1,113 @@
+{
+  "mode": "us",
+  "scheme": "Insurer C",
+  "price_payer": "Blue Cross Blue Shield",
+  "price_plan": "PPO",
+  "display_label": "Insurer C — Carelon Extremity guideline profile",
+  "policy_name": "Carelon Clinical Appropriateness Guidelines: Imaging of the Extremities",
+  "effective_date": "Public guideline summary · checked 2026-12-24",
+  "reference_url": "https://www.carelon.com/providers/clinical-guidelines",
+  "policy_profile": "4 weeks of conservative therapy AND structured physical therapy / supervised exercise required unless red-flag/acute exception or employer rider applies.",
+  "procedure_codes": ["73721"],
+  "notes": "Summary distilled from publicly posted Carelon Imaging of the Extremities guidelines (checked 2026-12-24). Review aid only — cannot approve claims.",
+  "rules": [
+    {
+      "id": "C-01",
+      "scheme": "Insurer C",
+      "field": "procedure_code",
+      "operator": "==",
+      "value": "73721",
+      "reason": "Covers MRI of lower extremity joint (knee) without contrast (CPT 73721).",
+      "source": "Carelon Imaging of the Extremities, CPT 73721 (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "C-02",
+      "scheme": "Insurer C",
+      "field": "checklist_clinical_indication",
+      "operator": "==",
+      "value": true,
+      "reason": "Reviewer confirmed documented knee symptoms or functional limitation.",
+      "source": "Carelon Imaging of the Extremities, General Indications (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "C-03",
+      "scheme": "Insurer C",
+      "field": "checklist_prior_xray",
+      "operator": "==",
+      "value": true,
+      "reason": "Baseline weight-bearing plain radiographs required before knee MRI.",
+      "source": "Carelon Imaging of the Extremities, Initial Imaging (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception waives baseline X-ray",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed red-flag indication"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C-04",
+      "scheme": "Insurer C",
+      "field": "weeks_conservative_therapy",
+      "operator": ">=",
+      "value": 4,
+      "reason": "At least 4 weeks of conservative care required for non-acute knee disorders.",
+      "source": "Carelon Imaging of the Extremities, Non-Acute Knee Pathway (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception or employer rider waives 4-week wait",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed locking, acute instability, or red flag"
+          },
+          {
+            "field": "rider_prior_auth_waiver",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer rider waives conservative-therapy wait"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C-05",
+      "scheme": "Insurer C",
+      "field": "formal_pt_completed",
+      "operator": "==",
+      "value": true,
+      "reason": "Structured physical therapy or supervised exercise program documented.",
+      "source": "Carelon Imaging of the Extremities, Conservative Components (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception or employer rider waives structured PT",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed acute or red-flag indication"
+          },
+          {
+            "field": "rider_prior_auth_waiver",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer rider waives structured PT requirement"
+          }
+        ]
+      }
+    }
+  ]
+}

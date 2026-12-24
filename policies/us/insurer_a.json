@@ -1,0 +1,95 @@
+{
+  "mode": "us",
+  "scheme": "Insurer A",
+  "price_payer": "Aetna",
+  "price_plan": "Commercial",
+  "display_label": "Insurer A — Aetna CPB 0171 profile",
+  "policy_name": "Aetna Clinical Policy Bulletin 0171: MRI of the Extremities",
+  "effective_date": "Last Review 2026-03-31 · checked 2026-12-24",
+  "reference_url": "https://www.aetna.com/cpb/medical/data/100_199/0171.html",
+  "policy_profile": "3-week conservative therapy trial (RICE/NSAIDs/ROM); acute injury or locking waives wait after plain X-ray; excludes MRI when surgery is already planned.",
+  "procedure_codes": ["73721"],
+  "notes": "Summary distilled from publicly posted Aetna CPB 0171 (checked 2026-12-24). Plan-specific riders may differ. Review aid only — cannot approve claims.",
+  "rules": [
+    {
+      "id": "A-01",
+      "scheme": "Insurer A",
+      "field": "procedure_code",
+      "operator": "==",
+      "value": "73721",
+      "reason": "Covers MRI of lower extremity joint (knee) without contrast (CPT 73721).",
+      "source": "Aetna CPB 0171, CPT table (Last Review 2026-03-31 · checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "A-02",
+      "scheme": "Insurer A",
+      "field": "checklist_clinical_indication",
+      "operator": "==",
+      "value": true,
+      "reason": "Reviewer confirmed persistent knee symptoms or injury indication (not routine screening).",
+      "source": "Aetna CPB 0171, Section I — Knee MRI (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "A-03",
+      "scheme": "Insurer A",
+      "field": "checklist_prior_xray",
+      "operator": "==",
+      "value": true,
+      "reason": "Plain multi-view X-ray completed to rule out fracture, loose body, or advanced osteoarthritis.",
+      "source": "Aetna CPB 0171, Section I — Knee MRI (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception waives prior X-ray",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed acute emergency, tumour, or infection red flag"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A-04",
+      "scheme": "Insurer A",
+      "field": "weeks_conservative_therapy",
+      "operator": ">=",
+      "value": 3,
+      "reason": "At least 3 weeks of conservative therapy required for persistent non-injury knee pain.",
+      "source": "Aetna CPB 0171, Section I — Knee MRI (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag or acute injury exception waives 3-week trial",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed locking, acute trauma, or red-flag indication"
+          },
+          {
+            "field": "rider_prior_auth_waiver",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer rider waives prior conservative-therapy authorization"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A-05",
+      "scheme": "Insurer A",
+      "field": "arthroscopy_already_planned",
+      "operator": "==",
+      "value": false,
+      "reason": "Not medically necessary when arthroscopy or ligament reconstruction is already planned regardless of findings.",
+      "source": "Aetna CPB 0171, Not Medically Necessary section (checked 2026-12-24)",
+      "source_type": "sourced"
+    }
+  ]
+}

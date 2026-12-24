@@ -1,0 +1,21 @@
+{
+  "mode": "india",
+  "currency": "INR",
+  "region": "Coimbatore, Tamil Nadu, India",
+  "hospitals_count": 9,
+  "source_files": [
+    "data\\india\\raw\\official_tariffs_india.csv"
+  ],
+  "rows_read": 9,
+  "rows_kept": 9,
+  "eligible_for_verdicts": 7,
+  "unverified_excluded_from_verdicts": 2,
+  "coerced_to_unverified": 0,
+  "dropped_wrong_currency": 0,
+  "dropped_unsupported_code": 0,
+  "dropped_percentage_or_formula": 0,
+  "dropped_invalid_amount": 0,
+  "dropped_unknown_hospital": 0,
+  "dropped_duplicates": 0,
+  "excluded_samples": []
+}

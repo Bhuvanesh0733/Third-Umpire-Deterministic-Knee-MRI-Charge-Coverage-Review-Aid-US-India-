@@ -1,0 +1,10 @@
+hospital,latitude,longitude,locality,city,state,accreditation,cghs_empanelled,cmchis_empanelled,phone,coord_source,date_checked
+KMCH (Kovai Medical Center and Hospital),11.04169,77.04078,Peelamedu (Avinashi Rd),Coimbatore,Tamil Nadu,NABH,Unconfirmed,Unconfirmed,+91-422-4324433,Mapcarta (Kovai Medical Center and Hospital),2026-12-24
+PSG Hospitals,11.01884,77.00731,Peelamedu (Avinashi Rd),Coimbatore,Tamil Nadu,NABH,Yes,Unconfirmed,+91-422-4345678,Mapcarta (PSG Hospitals),2026-12-24
+GKNM Hospital,11.01230,76.98450,Pappanaickenpalayam,Coimbatore,Tamil Nadu,NABH,Unconfirmed,Unconfirmed,+91-422-4309400,gknmhospital.org,2026-12-24
+Ganga Hospital,11.02516,76.95250,Saibaba Koil (Mettupalayam Rd),Coimbatore,Tamil Nadu,NABH,Unconfirmed,Unconfirmed,+91-422-4250000,Wikidata (Ganga Hospital Coimbatore),2026-12-24
+Sri Ramakrishna Hospital,11.02280,76.97780,Siddhapudur,Coimbatore,Tamil Nadu,NABH,Unconfirmed,Unconfirmed,Check hospital desk,Wikipedia (Sri Ramakrishna Hospital),2026-12-24
+KG Hospital,11.01708,76.97150,Gopalapuram (Arts College Rd),Coimbatore,Tamil Nadu,NABH,Yes,Unconfirmed,Check hospital desk,findlatitudeandlongitude (11°01'01.5"N 76°58'17.4"E),2026-12-24
+Royal Care Super Speciality Hospital,11.05910,77.08980,Neelambur,Coimbatore,Tamil Nadu,NABH,Unconfirmed,Unconfirmed,Check hospital desk,Public geo record (11°03'32.8"N 77°05'23.3"E),2026-12-24
+Coimbatore Medical College Hospital (CMCH),10.99640,76.97020,Trichy Rd (Lanka Corner),Coimbatore,Tamil Nadu,Non-NABH,No,Yes,Government hospital,Mapy.com (CMCH Coimbatore),2026-12-24
+Shanthi Social Services Medical Centre,11.00340,77.03930,Singanallur (Trichy Rd),Coimbatore,Tamil Nadu,Non-NABH,No,No,+91-422-2205500,Mapcarta (Shanthi Social Services),2026-12-24

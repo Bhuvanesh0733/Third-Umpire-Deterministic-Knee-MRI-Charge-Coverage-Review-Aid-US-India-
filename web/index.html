@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Third Umpire — Medical Charge Review Aid</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231e3a5f'/><text x='16' y='22' text-anchor='middle' font-family='Georgia' font-weight='700' font-size='16' fill='%23ffffff'>TU</text></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-name">Third Umpire</span>
+        <span class="brand-meta" id="brand-meta">US Mode · USD</span>
+      </div>
+
+      <nav class="tabs" aria-label="Primary">
+        <button type="button" class="tab active" data-view="review">Review</button>
+        <button type="button" class="tab" data-view="switch">Switch Umpire <span class="tab-dot" id="tab-diff-dot" title="Decisions differ" hidden></span></button>
+        <button type="button" class="tab" data-view="map">Home &amp; Away</button>
+        <button type="button" class="tab" data-view="batch">Batch</button>
+        <button type="button" class="tab" data-view="data">Data &amp; Rules</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="mode-switch" role="group" aria-label="Data mode">
+          <button type="button" class="mode-btn active" data-mode="us">US · USD</button>
+          <button type="button" class="mode-btn" data-mode="india">India · INR</button>
+        </div>
+        <button type="button" class="text-btn" id="open-limits">Limits</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="subbar-inner">
+      <div class="subbar-summary" id="subbar-summary">
+        <strong>Review aid only — cannot approve claims.</strong>
+        <span class="sep">·</span>
+        <span id="subbar-mode-status">Isolated US (USD) &amp; India (INR) modes — zero LLM calls.</span>
+      </div>
+      <button type="button" class="text-btn" id="toggle-cutoffs" aria-expanded="false">Cut-offs</button>
+    </div>
+    <div class="threshold-drawer" id="cutoff-drawer" hidden>
+      <div class="threshold-grid">
+        <label class="ctrl-item">
+          <span>Watch percentile (<strong class="mono" id="val-warn-p">P75</strong>)</span>
+          <input type="range" id="ctrl-warn-p" min="50" max="85" step="1" value="75" />
+        </label>
+        <label class="ctrl-item">
+          <span>Flag percentile (<strong class="mono" id="val-flag-p">P90</strong>)</span>
+          <input type="range" id="ctrl-flag-p" min="60" max="99" step="1" value="90" />
+        </label>
+        <label class="ctrl-item">
+          <span>Min comparable prices (<strong class="mono" id="val-min-n">8</strong>)</span>
+          <input type="range" id="ctrl-min-n" min="3" max="15" step="1" value="8" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Missing US MRF file notice (shown strictly when US data file is absent) -->
+  <div class="container" style="padding-bottom:0;" id="missing-files-wrap" hidden>
+    <div class="warn-banner" id="missing-files-banner"></div>
+  </div>
+
+  <main class="container">
+    <!-- VIEW 1: Review -->
+    <section class="view active" id="view-review">
+      <div class="review-layout">
+        <!-- Left Input Sheet -->
+        <aside class="sheet input-sheet">
+          <div class="sheet-head">
+            <div>
+              <h2>Case inputs</h2>
+              <span class="tag-sim" id="preset-sim-badge">Simulated claim</span>
+            </div>
+            <select id="preset-select" class="input input-sm" aria-label="Load simulated claim"></select>
+          </div>
+
+          <div class="field">
+            <label class="label" id="lbl-scheme">Insurer</label>
+            <div class="seg" id="f-scheme"></div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="f-procedure">Procedure</label>
+            <select id="f-procedure" class="input"></select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="f-hospital">Hospital</label>
+            <select id="f-hospital" class="input"></select>
+          </div>
+
+          <!-- US-only slice fields -->
+          <div class="row-2" id="us-slice-row">
+            <div class="field">
+              <label class="label">Setting</label>
+              <div class="seg" id="f-setting">
+                <button type="button" class="seg-btn" data-val="outpatient">Outpatient</button>
+                <button type="button" class="seg-btn" data-val="inpatient">Inpatient</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Charge type</label>
+              <div class="seg" id="f-charge-type">
+                <button type="button" class="seg-btn" data-val="facility">Facility</button>
+                <button type="button" class="seg-btn" data-val="professional">Prof.</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- India-only accreditation -->
+          <div class="field" id="india-acc-row" hidden>
+            <label class="label">Accreditation (matches CGHS reference)</label>
+            <div class="seg" id="f-accreditation">
+              <button type="button" class="seg-btn" data-val="NABH">NABH</button>
+              <button type="button" class="seg-btn" data-val="Non-NABH">Non-NABH</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="f-price" id="lbl-price">Billed amount (USD)</label>
+              <label class="check"><input type="checkbox" id="f-price-missing" /> Missing</label>
+            </div>
+            <div class="money-wrap">
+              <span class="money-sign" id="money-sign">$</span>
+              <input type="number" id="f-price" class="input mono money-input" min="0" max="500000" step="50" value="1200" />
+            </div>
+          </div>
+
+          <hr class="rule" />
+
+          <!-- Policy & Benefits Inputs (Required by deterministic engine) -->
+          <div class="section-mini-title">Policy &amp; benefits</div>
+          <div class="row-2">
+            <div class="field">
+              <label class="label" for="f-start-date">Policy start date</label>
+              <input type="date" id="f-start-date" class="input mono" />
+            </div>
+            <div class="field">
+              <label class="label" for="f-scan-date">Scan date</label>
+              <input type="date" id="f-scan-date" class="input mono" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label class="label" for="f-wait-days">Wait (days)</label>
+              <input type="number" id="f-wait-days" class="input mono" min="0" max="1460" step="1" placeholder="e.g. 30" />
+            </div>
+            <div class="field">
+              <label class="label" for="f-deductible" id="lbl-deductible">Deductible ($)</label>
+              <input type="number" id="f-deductible" class="input mono" min="0" max="500000" step="50" placeholder="Missing" />
+            </div>
+            <div class="field">
+              <label class="label" for="f-copay">Co-pay (%)</label>
+              <input type="number" id="f-copay" class="input mono" min="0" max="100" step="1" placeholder="Missing" />
+            </div>
+          </div>
+
+          <div class="section-mini-title">Employer rider rules</div>
+          <div class="tri-grid">
+            <div class="field">
+              <label class="label">OPD rider active?</label>
+              <div class="seg seg-tri" data-field="rider_opd_cover"></div>
+            </div>
+            <div class="field">
+              <label class="label">No waiting period?</label>
+              <div class="seg seg-tri" data-field="rider_no_waiting_period"></div>
+            </div>
+            <div class="field">
+              <label class="label">Prior-auth waived?</label>
+              <div class="seg seg-tri" data-field="rider_prior_auth_waiver"></div>
+            </div>
+            <div class="field">
+              <label class="label">Co-pay waived?</label>
+              <div class="seg seg-tri" data-field="rider_copay_waiver"></div>
+            </div>
+          </div>
+
+          <hr class="rule" />
+
+          <!-- Short Reviewer-Confirmed Medical Checklist (No free-text!) -->
+          <div class="section-mini-title">Medical checklist (reviewer confirmed)</div>
+          <p class="hint">Confirm directly from submitted documents. No free-text interpretation.</p>
+          <div class="tri-grid">
+            <div class="field">
+              <label class="label">Symptoms / indication?</label>
+              <div class="seg seg-tri" data-field="checklist_clinical_indication"></div>
+            </div>
+            <div class="field">
+              <label class="label">Order / prescription?</label>
+              <div class="seg seg-tri" data-field="checklist_prescription_or_order"></div>
+            </div>
+            <div class="field">
+              <label class="label">Prior plain X-ray?</label>
+              <div class="seg seg-tri" data-field="checklist_prior_xray"></div>
+            </div>
+            <div class="field">
+              <label class="label">Acute / red-flag exc.?</label>
+              <div class="seg seg-tri" data-field="checklist_red_flag_exception"></div>
+            </div>
+          </div>
+
+          <!-- US-specific clinical criteria -->
+          <div id="us-clinical-extra">
+            <div class="field">
+              <div class="label-row">
+                <label class="label" for="f-weeks">Conservative therapy (weeks)</label>
+                <span class="mono muted" id="val-weeks">4 wks</span>
+              </div>
+              <input type="range" id="f-weeks" min="0" max="16" step="1" value="4" class="range-input" />
+            </div>
+            <div class="tri-grid">
+              <div class="field">
+                <label class="label">Structured PT done?</label>
+                <div class="seg seg-tri" data-field="formal_pt_completed"></div>
+              </div>
+              <div class="field">
+                <label class="label">Post-therapy re-eval?</label>
+                <div class="seg seg-tri" data-field="clinical_reevaluation_done"></div>
+              </div>
+              <div class="field">
+                <label class="label">Surgery already planned?</label>
+                <div class="seg seg-tri" data-field="arthroscopy_already_planned"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- India-specific clinical criteria -->
+          <div id="india-clinical-extra" hidden>
+            <div class="tri-grid">
+              <div class="field">
+                <label class="label">24+ hr hospitalization?</label>
+                <div class="seg seg-tri" data-field="hospitalization_linked"></div>
+              </div>
+              <div class="field">
+                <label class="label">30d pre / 60d post?</label>
+                <div class="seg seg-tri" data-field="within_pre_post_window"></div>
+              </div>
+              <div class="field">
+                <label class="label">Inpatient pkg ok?</label>
+                <div class="seg seg-tri" data-field="inpatient_package_approved"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Decision Stack -->
+        <div class="result-stack">
+          <div class="verdict-block" id="review-verdict"></div>
+
+          <div class="missing-banner" id="review-missing-banner" hidden></div>
+
+          <div class="two-col">
+            <div class="sheet compact-sheet" id="review-cov-card"></div>
+            <div class="sheet compact-sheet" id="review-price-card"></div>
+          </div>
+
+          <!-- Deterministic Patient Cost-Share Card -->
+          <div class="sheet compact-sheet" id="review-costshare-card"></div>
+
+          <!-- Price Comparison Visual -->
+          <div class="sheet">
+            <div class="sheet-head">
+              <div>
+                <h2 id="price-chart-title">Price check</h2>
+                <p class="muted" id="price-chart-sub"></p>
+              </div>
+              <span class="meta-tag mono" id="price-mode-tag"></span>
+            </div>
+            <div id="review-price-chart" class="chart-box"></div>
+            <div class="stat-row" id="review-stat-row"></div>
+            <p class="source-line" id="review-price-source"></p>
+          </div>
+
+          <!-- Rule Audit -->
+          <div class="sheet">
+            <div class="sheet-head">
+              <div>
+                <h2>Deterministic rule trace</h2>
+                <p class="muted">Every rule shows its source and date checked. Review aid only — cannot approve claims.</p>
+              </div>
+              <div class="inline-actions">
+                <button type="button" class="text-btn" id="goto-switch">Compare all 3</button>
+                <span class="sep">·</span>
+                <button type="button" class="text-btn" id="goto-map">Open map</button>
+              </div>
+            </div>
+            <div class="audit-list" id="review-rules"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Switch Umpire -->
+    <section class="view" id="view-switch">
+      <div class="page-intro">
+        <h1 id="switch-heading">Same patient, same scan, three insurers</h1>
+        <p id="switch-summary" class="muted"></p>
+      </div>
+      <div id="switch-notice"></div>
+      <div class="three-col" id="switch-cards"></div>
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Criterion comparison</h2>
+          <p class="muted">Highlighted rows show where insurers/schemes disagree.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="switch-diff-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Home & Away -->
+    <section class="view" id="view-map">
+      <div class="page-intro row-between">
+        <div>
+          <h1 id="ha-heading">Home &amp; Away map</h1>
+          <p id="ha-subtitle" class="muted"></p>
+        </div>
+        <div class="seg" id="ha-scheme-switch" aria-label="Switch insurer or scheme"></div>
+      </div>
+      <div class="ha-summary-bar">
+        <div class="ha-counts" id="ha-counts"></div>
+        <span class="meta-tag mono" id="ha-skipped-tag">Skipped: 0</span>
+      </div>
+      <div class="note-banner" id="ha-note"></div>
+      <div class="map-layout" id="ha-map-layout">
+        <div class="sheet map-sheet">
+          <div id="home-away-map" class="plotly-box"></div>
+        </div>
+        <aside class="sheet inspector-sheet">
+          <div class="sheet-head"><h2>Selected hospital</h2></div>
+          <div id="ha-selected-card"></div>
+        </aside>
+      </div>
+      <div class="two-col" id="ha-tables-grid" style="margin-top:1rem;">
+        <div class="sheet" id="ha-plotted-sheet">
+          <div class="sheet-head"><h2>Plotted hospitals</h2></div>
+          <div class="table-wrap"><table class="table" id="ha-table"></table></div>
+        </div>
+        <div class="sheet" id="ha-skipped-sheet">
+          <div class="sheet-head">
+            <h2 id="ha-skipped-title">Skipped hospitals</h2>
+            <button type="button" class="text-btn" id="goto-data-upload">Upload price CSV</button>
+          </div>
+          <div class="table-wrap"><table class="table" id="ha-skipped-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Batch -->
+    <section class="view" id="view-batch">
+      <div class="page-intro">
+        <h1>Batch review</h1>
+        <p class="muted">Upload a claims CSV or run clearly labelled <strong>simulated claims</strong> to test rules and measure speed.</p>
+      </div>
+      <div class="sheet">
+        <div class="batch-controls">
+          <div class="seg" id="batch-source-seg">
+            <button type="button" class="seg-btn active" data-source="curated">18 simulated claims</button>
+            <button type="button" class="seg-btn" data-source="1000">1,000 simulated</button>
+            <button type="button" class="seg-btn" data-source="10000">10,000 simulated</button>
+            <label class="seg-btn upload-seg" data-source="upload">
+              <input type="file" id="batch-file-input" accept=".csv" hidden />
+              <span id="batch-upload-label">Upload CSV</span>
+            </label>
+          </div>
+          <div class="inline-actions">
+            <a class="btn btn-quiet" id="sample-claims-link" href="/api/sample-claims-csv?mode=us">Template CSV</a>
+            <button type="button" class="btn btn-primary" id="run-batch-btn">Run batch</button>
+          </div>
+        </div>
+        <p class="muted" id="batch-status" style="margin:0.6rem 0 0;"></p>
+      </div>
+      <div class="stat-row five-up" id="batch-stats"></div>
+      <div class="two-col">
+        <div class="sheet"><div class="sheet-head"><h2>Overall verdicts</h2></div><div id="batch-overall-chart" class="chart-box"></div></div>
+        <div class="sheet"><div class="sheet-head"><h2>Verdicts by insurer / scheme</h2></div><div id="batch-scheme-chart" class="chart-box"></div></div>
+      </div>
+      <div class="sheet">
+        <div class="sheet-head">
+          <div><h2>Results</h2><p class="muted" id="batch-table-caption"></p></div>
+          <button type="button" class="btn btn-quiet" id="export-batch-btn" disabled>Export CSV</button>
+        </div>
+        <div class="filter-row">
+          <div class="seg" id="batch-verdict-filters">
+            <button type="button" class="seg-btn active" data-verdict="Fair">Fair</button>
+            <button type="button" class="seg-btn active" data-verdict="Umpire's Call">Umpire's Call</button>
+            <button type="button" class="seg-btn active" data-verdict="Flagged">Flagged</button>
+            <button type="button" class="seg-btn active" data-verdict="Price not assessed: no data" id="batch-nodata-filter" hidden>No data</button>
+          </div>
+          <input type="search" id="batch-search" class="input input-sm search-input" placeholder="Search claim ID or hospital…" />
+        </div>
+        <div class="table-wrap"><table class="table" id="batch-table"></table></div>
+        <div class="pager" id="batch-pager"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: Data & Rules -->
+    <section class="view" id="view-data">
+      <div class="page-intro">
+        <h1 id="data-heading">Price sources, hospital directory &amp; rules</h1>
+        <p class="muted">Each price tracks hospital, amount, currency, source, date collected, and status. <strong>Unverified</strong> rows are excluded from verdicts.</p>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head">
+          <div>
+            <h2>Upload price CSV (<span id="upload-mode-lbl">US · USD</span>)</h2>
+            <p class="muted" id="upload-schema-note"></p>
+          </div>
+          <div class="inline-actions">
+            <a class="btn btn-quiet" id="price-template-link" href="/api/price-template?mode=us">Download template</a>
+            <label class="btn btn-primary" style="cursor:pointer;">
+              <input type="file" id="prices-file-input" accept=".csv" hidden />
+              Upload prices CSV
+            </label>
+            <button type="button" class="btn btn-quiet" id="reset-prices-btn">Reset to defaults</button>
+          </div>
+        </div>
+        <p class="muted" id="prices-upload-status" style="margin:0.3rem 0 0;"></p>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2>Stored prices (isolated by mode &amp; currency)</h2>
+          <span class="meta-tag mono" id="data-price-counts"></span>
+        </div>
+        <div class="table-wrap"><table class="table" id="prices-table"></table></div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head"><h2>Hospital coordinates directory</h2></div>
+        <div class="table-wrap"><table class="table" id="hospitals-table"></table></div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head"><h2>Policy criteria matrix</h2></div>
+        <div class="table-wrap"><table class="table" id="policy-matrix-table"></table></div>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-head"><h2>Rule inventory &amp; sources</h2></div>
+        <div id="policy-accordions"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="chart-tooltip" hidden></div>
+
+  <!-- Limits & Honesty Modal -->
+  <div class="modal-backdrop" id="limits-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="limits-title">
+      <div class="modal-head">
+        <h2 id="limits-title">Reliability, data modes &amp; limits</h2>
+        <button type="button" class="modal-close" id="close-limits" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <h3>Review aid only</h3>
+          <p>Third Umpire is a deterministic review aid — it <strong>cannot approve, deny, or guarantee claims</strong>. Zero LLM calls run inside the app.</p>
+        </div>
+        <div>
+          <h3>Isolated US &amp; India modes</h3>
+          <p><strong>US · USD</strong> (main demo, CPT 73721, hospital MRF prices) and <strong>India · INR</strong> (Coimbatore extension, CGHS RI106/RI108) keep prices, currencies, hospitals, and rules completely separate.</p>
+        </div>
+        <div>
+          <h3>Price status rules</h3>
+          <p>Every price carries <code>hospital, amount, currency, source, date_collected, status</code>. Valid statuses: <code>official</code>, <code>written_quote</code>, <code>public_listing</code>, <code>unverified</code>. Unverified prices are never used in verdicts.</p>
+        </div>
+        <div>
+          <h3>India &lt; 8 comparable prices</h3>
+          <p>No percentile is computed with fewer than 8 prices. Charges are compared by amount and percentage against the matching CGHS rate (NABH / Non-NABH), which is a government reference — <strong>not a cap on private hospitals</strong>. Exceeding CGHS alone returns <strong>Umpire's Call</strong>, never Flagged.</p>
+        </div>
+        <div>
+          <h3>Simulated claims</h3>
+          <p>Built-in presets and batch test CSVs are labelled <code>simulated_claim</code> and are used strictly for testing rule logic and measuring speed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/plotly.min.js"></script>
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

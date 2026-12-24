@@ -1,0 +1,113 @@
+{
+  "mode": "us",
+  "scheme": "Insurer B",
+  "price_payer": "Cigna",
+  "price_plan": "Commercial",
+  "display_label": "Insurer B — eviCore MSK guideline profile",
+  "policy_name": "eviCore Healthcare Musculoskeletal Imaging Guidelines (Knee MRI)",
+  "effective_date": "Public guideline summary · checked 2026-12-24",
+  "reference_url": "https://www.evicore.com/provider/clinical-guidelines",
+  "policy_profile": "6 weeks of provider-directed conservative treatment AND documented clinical re-evaluation required unless red-flag/acute exception or employer rider applies.",
+  "procedure_codes": ["73721"],
+  "notes": "Summary distilled from publicly posted eviCore Musculoskeletal Imaging Guidelines (checked 2026-12-24). Exact plan versions vary. Review aid only — cannot approve claims.",
+  "rules": [
+    {
+      "id": "B-01",
+      "scheme": "Insurer B",
+      "field": "procedure_code",
+      "operator": "==",
+      "value": "73721",
+      "reason": "Covers MRI of lower extremity joint (knee) without contrast (CPT 73721).",
+      "source": "eviCore Musculoskeletal Imaging Guidelines, CPT 73721 (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "B-02",
+      "scheme": "Insurer B",
+      "field": "checklist_clinical_indication",
+      "operator": "==",
+      "value": true,
+      "reason": "Reviewer confirmed symptomatic knee presentation (not routine screening).",
+      "source": "eviCore Musculoskeletal Imaging Guidelines, General Principles (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "B-03",
+      "scheme": "Insurer B",
+      "field": "checklist_prior_xray",
+      "operator": "==",
+      "value": true,
+      "reason": "Baseline plain X-ray performed after onset of current symptom episode.",
+      "source": "eviCore Musculoskeletal Imaging Guidelines, Radiography Prerequisite (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception waives baseline X-ray",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed red-flag indication"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B-04",
+      "scheme": "Insurer B",
+      "field": "weeks_conservative_therapy",
+      "operator": ">=",
+      "value": 6,
+      "reason": "At least 6 weeks of provider-directed conservative care required for non-acute knee pain.",
+      "source": "eviCore Musculoskeletal Imaging Guidelines, Conservative Care (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception or employer rider waives 6-week wait",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed acute instability, locking, osteochondral injury, or red flag"
+          },
+          {
+            "field": "rider_prior_auth_waiver",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer rider waives conservative-therapy wait"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B-05",
+      "scheme": "Insurer B",
+      "field": "clinical_reevaluation_done",
+      "operator": "==",
+      "value": true,
+      "reason": "Documented clinical re-evaluation after conservative therapy confirming persistent symptoms.",
+      "source": "eviCore Musculoskeletal Imaging Guidelines, Re-evaluation Rule (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Red-flag exception or employer rider waives re-evaluation",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed acute or red-flag indication"
+          },
+          {
+            "field": "rider_prior_auth_waiver",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer rider waives prior-authorization prerequisites"
+          }
+        ]
+      }
+    }
+  ]
+}

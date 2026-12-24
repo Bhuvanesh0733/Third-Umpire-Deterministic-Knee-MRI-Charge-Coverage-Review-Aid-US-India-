@@ -1,0 +1,77 @@
+{
+  "mode": "india",
+  "scheme": "CGHS",
+  "display_label": "CGHS (Central Government Health Scheme)",
+  "policy_name": "MoHFW CGHS Radiological Investigations Guidance & Revised Rate Master",
+  "effective_date": "O.M. 19 Jun 2023; carried forward 3 Oct 2025 (effective 13 Oct 2025) · checked 2026-12-24",
+  "reference_url": "https://cghs.nic.in",
+  "policy_profile": "Covers prescribed MRI Knee (RI106/RI108) with doctor advice (waived for emergency red flags). CGHS rate is a government reference, not a cap on private hospitals.",
+  "procedure_codes": ["RI106", "RI108"],
+  "notes": "Distilled from public MoHFW CGHS guidance (checked 2026-12-24). Confirm empanelment with hospital desk before planned scans. Review aid only — cannot approve claims.",
+  "rules": [
+    {
+      "id": "CGHS-01",
+      "scheme": "CGHS",
+      "field": "procedure_code",
+      "operator": "in",
+      "value": ["RI106", "RI108"],
+      "reason": "Covers CGHS knee MRI code RI106 (single joint) or RI108 (both joints), without contrast.",
+      "source": "MoHFW CGHS O.M. F.No. Z.15025/8/2023/DIR/CGHS (19 Jun 2023; checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "CGHS-02",
+      "scheme": "CGHS",
+      "field": "checklist_clinical_indication",
+      "operator": "==",
+      "value": true,
+      "reason": "Reviewer confirmed documented knee symptoms or injury indication (not routine screening).",
+      "source": "CGHS Radiological Investigations Clinical Guidance (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "CGHS-03",
+      "scheme": "CGHS",
+      "field": "checklist_prescription_or_order",
+      "operator": "==",
+      "value": true,
+      "reason": "Written referral / advice from a CGHS Medical Officer or specialist.",
+      "source": "MoHFW CGHS Referral Guidelines (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Emergency red flag waives planned referral",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed emergency / red-flag presentation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CGHS-04",
+      "scheme": "CGHS",
+      "field": "checklist_prior_xray",
+      "operator": "==",
+      "value": true,
+      "reason": "Initial plain X-ray recommended before non-acute knee MRI.",
+      "source": "Standard orthopaedic imaging pathway (checked 2026-12-24)",
+      "source_type": "illustrative",
+      "unless": {
+        "group": "any_of",
+        "label": "Acute trauma / emergency red flag waives X-ray",
+        "rules": [
+          {
+            "field": "checklist_red_flag_exception",
+            "operator": "==",
+            "value": true,
+            "reason": "Reviewer confirmed acute trauma, emergency, or tumour/infection red flag"
+          }
+        ]
+      }
+    }
+  ]
+}

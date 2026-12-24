@@ -1,0 +1,87 @@
+{
+  "mode": "india",
+  "scheme": "Retail Health (IRDAI)",
+  "display_label": "Retail Health Insurance (IRDAI Standard Indemnity)",
+  "policy_name": "IRDAI Standard Indemnity Baseline (Pre/Post-Hospitalization & OPD Exclusion)",
+  "effective_date": "Arogya Sanjeevani / IRDAI public baseline · checked 2026-12-24",
+  "reference_url": "https://www.irdai.gov.in/",
+  "policy_profile": "Excludes standalone OPD MRI unless covered by an active OPD rider OR linked to 24+ hr hospitalization within the 30-day pre / 60-day post window.",
+  "procedure_codes": ["RI106", "RI108"],
+  "notes": "Baseline reflects standard Indian retail indemnity terms (30d pre / 60d post window). Check policy Customer Information Sheet (CIS) for riders/limits. Review aid only — cannot approve claims.",
+  "rules": [
+    {
+      "id": "IR-01",
+      "scheme": "Retail Health (IRDAI)",
+      "field": "procedure_code",
+      "operator": "in",
+      "value": ["RI106", "RI108"],
+      "reason": "Covers knee MRI without contrast (RI106 single joint or RI108 both joints).",
+      "source": "IRDAI Standardized Billing Scope (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "IR-02",
+      "scheme": "Retail Health (IRDAI)",
+      "field": "checklist_clinical_indication",
+      "operator": "==",
+      "value": true,
+      "reason": "Reviewer confirmed medical indication for illness/injury (routine checkup excluded).",
+      "source": "IRDAI Standard Health Policy Exclusions (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "IR-03",
+      "scheme": "Retail Health (IRDAI)",
+      "field": "checklist_prescription_or_order",
+      "operator": "==",
+      "value": true,
+      "reason": "Written prescription from a registered treating doctor attached.",
+      "source": "IRDAI Standard Claim Documentation (checked 2026-12-24)",
+      "source_type": "sourced"
+    },
+    {
+      "id": "IR-04",
+      "scheme": "Retail Health (IRDAI)",
+      "field": "hospitalization_linked",
+      "operator": "==",
+      "value": true,
+      "reason": "Standalone OPD MRI excluded unless policy has an active OPD rider.",
+      "source": "IRDAI Standard Indemnity Terms — IPD / OPD (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Active OPD rider waives hospitalization requirement",
+        "rules": [
+          {
+            "field": "rider_opd_cover",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer / policy OPD rider covers outpatient diagnostics"
+          }
+        ]
+      }
+    },
+    {
+      "id": "IR-05",
+      "scheme": "Retail Health (IRDAI)",
+      "field": "within_pre_post_window",
+      "operator": "==",
+      "value": true,
+      "reason": "Hospitalization-linked MRI must fall within 30d pre-admission or 60d post-discharge window (unless OPD rider active).",
+      "source": "Arogya Sanjeevani / IRDAI 30d pre & 60d post baseline (checked 2026-12-24)",
+      "source_type": "sourced",
+      "unless": {
+        "group": "any_of",
+        "label": "Active OPD rider waives pre/post window",
+        "rules": [
+          {
+            "field": "rider_opd_cover",
+            "operator": "==",
+            "value": true,
+            "reason": "Employer / policy OPD rider applies without hospitalization window"
+          }
+        ]
+      }
+    }
+  ]
+}
